@@ -80,19 +80,29 @@ File currentDirectory = new File(System.getProperty("user.dir"));
 } else if (input.startsWith("echo ")) {
 
     List<String> parsed = parseCommand(input);
-
-    String outputFile = null;
+String outputFile = null;
+String errorFile = null;
 
 for (int i = 1; i < parsed.size(); i++) {
 
-    if (parsed.get(i).equals(">") || parsed.get(i).equals("1>")) {
+    if (parsed.get(i).equals(">") ||
+        parsed.get(i).equals("1>")) {
 
         outputFile = parsed.get(i + 1);
 
         parsed.remove(i + 1);
         parsed.remove(i);
 
-        break;
+        i--;
+    }
+    else if (parsed.get(i).equals("2>")) {
+
+        errorFile = parsed.get(i + 1);
+
+        parsed.remove(i + 1);
+        parsed.remove(i);
+
+        i--;
     }
 }
 
