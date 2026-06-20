@@ -193,18 +193,29 @@ else {
 String command = parsed.get(0);
 
 String outputFile = null;
+String errorFile = null;
 
 for (int i = 0; i < parsed.size(); i++) {
 
-    if (parsed.get(i).equals(">") || parsed.get(i).equals("1>")) {
+   if (parsed.get(i).equals(">") || parsed.get(i).equals("1>")) {
 
-        outputFile = parsed.get(i + 1);
+    outputFile = parsed.get(i + 1);
 
-        parsed.remove(i + 1);
-        parsed.remove(i);
+    parsed.remove(i + 1);
+    parsed.remove(i);
 
-        break;
-    }
+    i--;
+
+}
+else if (parsed.get(i).equals("2>")) {
+
+    errorFile = parsed.get(i + 1);
+
+    parsed.remove(i + 1);
+    parsed.remove(i);
+
+    i--;
+}
 }
 
     String pathEnv = System.getenv("PATH");
@@ -223,12 +234,22 @@ for (int i = 0; i < parsed.size(); i++) {
         new ProcessBuilder(parsed);
 
 pb.environment().put("PATH", pathEnv);
-
 if (outputFile != null) {
     pb.redirectOutput(new File(outputFile));
-    pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-} else {
+}
+
+if (errorFile != null) {
+    pb.redirectError(new File(errorFile));
+}
+
+if (outputFile == null && errorFile == null) {
     pb.inheritIO();
+}
+else if (outputFile != null && errorFile == null) {
+    pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+}
+else if (outputFile == null && errorFile != null) {
+    pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 }
 Process process = pb.start();
 process.waitFor();
