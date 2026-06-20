@@ -430,14 +430,22 @@ Process p2 = new ProcessBuilder(right)
         .redirectError(ProcessBuilder.Redirect.INHERIT)
         .start();
 
-p1.getInputStream().transferTo(p2.getOutputStream());
+Thread pipeThread = new Thread(() -> {
+    try {
+        p1.getInputStream().transferTo(p2.getOutputStream());
+        p2.getOutputStream().close();
+    } catch (Exception e) {
+    }
+});
 
-p2.getOutputStream().close();
+pipeThread.start();
 
-p1.waitFor();
 p2.waitFor();
 
-continue;}
+p1.destroy();
+
+continue;
+}
                     boolean background = false;
 
                     if (!parsed.isEmpty() &&
