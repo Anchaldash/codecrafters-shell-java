@@ -4,7 +4,9 @@ import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
-static class Job {
+
+public class Main {
+    static class Job {
     int jobNumber;
     Process process;
     String command;
@@ -15,7 +17,6 @@ static class Job {
         this.command = command;
     }
 }
-public class Main {
     private static List<String> parseCommand(String input) {
 
     List<String> args = new ArrayList<>();
