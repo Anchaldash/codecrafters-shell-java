@@ -6,6 +6,7 @@ import java.util.List;
 
 
 public class Main {
+
     static class Job {
     int jobNumber;
     Process process;
@@ -17,6 +18,7 @@ public class Main {
         this.command = command;
     }
 }
+
     private static List<String> parseCommand(String input) {
 
     List<String> args = new ArrayList<>();
@@ -31,15 +33,16 @@ public class Main {
         char c = input.charAt(i);
 
         if (escaping) {
-    current.append(c);
-    escaping = false;
-    continue;
-}if (c == '\\') {
+            current.append(c);
+            escaping = false;
+            continue;
+  }
+        if (c == '\\') {
 
-    if (!inSingleQuote && !inDoubleQuote) {
-        escaping = true;
-        continue;
-    }
+            if (!inSingleQuote && !inDoubleQuote) {
+            escaping = true;
+            continue;
+            }
 
     if (inDoubleQuote && i + 1 < input.length()) {
 
@@ -117,10 +120,11 @@ private static void reapJobs(List<Job> jobs) {
 
     jobs.removeAll(completedJobs);
 }
+   
     public static void main(String[] args) throws Exception {
          Scanner scanner = new Scanner(System.in);
-File currentDirectory = new File(System.getProperty("user.dir"));
-List<Job> jobs = new ArrayList<>();
+         File currentDirectory = new File(System.getProperty("user.dir"));
+         List<Job> jobs = new ArrayList<>();
 
     while (true) {
 
@@ -135,6 +139,50 @@ List<Job> jobs = new ArrayList<>();
 else if (input.startsWith("echo ")) {
 
     List<String> parsed = parseCommand(input);
+    
+    if (parsed.contains("|")) {
+
+    int pipeIndex = parsed.indexOf("|");
+
+    List<String> left =
+            new ArrayList<>(parsed.subList(0, pipeIndex));
+
+    List<String> right =
+            new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
+
+    Process p1 =
+            new ProcessBuilder(left)
+                    .redirectError(ProcessBuilder.Redirect.INHERIT)
+                    .start();
+
+    Process p2 =
+            new ProcessBuilder(right)
+                    .redirectOutput(ProcessBuilder.Redirect.INHERIT)
+                    .redirectError(ProcessBuilder.Redirect.INHERIT)
+                    .start();
+
+    Thread pipeThread = new Thread(() -> {
+        try (
+            var in = p1.getInputStream();
+            var out = p2.getOutputStream()
+        ) {
+            in.transferTo(out);
+        } catch (Exception e) {
+        }
+    });
+
+    pipeThread.start();
+
+    p1.waitFor();
+
+    pipeThread.join();
+
+    p2.getOutputStream().close();
+
+    p2.waitFor();
+
+    continue;
+}
     
 String outputFile = null;
 String errorFile = null;
