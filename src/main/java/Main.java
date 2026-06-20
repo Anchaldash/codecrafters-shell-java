@@ -384,10 +384,11 @@ Thread pipeThread = new Thread(() -> {
 
 pipeThread.start();
 
-p2.waitFor();       // wait for head
-pipeThread.join();  // wait for transfer thread
+p2.waitFor();
+
 p1.destroyForcibly();
-p1.waitFor();
+
+pipeThread.join();
 
 continue;
 }
