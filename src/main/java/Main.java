@@ -226,6 +226,9 @@ else if (parsed.get(i).equals("2>")) {
 
     i--;
 }
+if (errorFile != null) {
+    new java.io.PrintWriter(errorFile).close();
+}
 }
 
     String pathEnv = System.getenv("PATH");
