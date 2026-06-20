@@ -121,7 +121,6 @@ private static void reapJobs(List<Job> jobs) {
          Scanner scanner = new Scanner(System.in);
 File currentDirectory = new File(System.getProperty("user.dir"));
 List<Job> jobs = new ArrayList<>();
-int nextJobNumber = 1;
 
     while (true) {
 
@@ -460,9 +459,18 @@ else if (outputFile == null && errorFile != null) {
 }Process process = pb.start();
 
 if (background) {
+int jobNumber;
 
+if (jobs.isEmpty()) {
+
+    jobNumber = 1;
+
+} else {
+
+    jobNumber = jobs.get(jobs.size() - 1).jobNumber + 1;
+}
     Job job = new Job(
-    nextJobNumber,
+    jobNumber,
     process,
     input
 );
@@ -470,11 +478,10 @@ if (background) {
 jobs.add(job);
 
 System.out.println(
-    "[" + nextJobNumber + "] " +
+    "[" + jobNumber + "] " +
     process.pid()
 );
 
-nextJobNumber++;
 
 } else {
 
