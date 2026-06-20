@@ -433,22 +433,18 @@ pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 // THIS IS THE IMPORTANT LINE
 pb1.redirectOutput(ProcessBuilder.Redirect.PIPE);
 
-Process p1 = pb1.start();
-Process p2 = pb2.start();
+List<ProcessBuilder> builders = List.of(
+    new ProcessBuilder(left),
+    new ProcessBuilder(right)
+);
 
-Thread pipeThread = new Thread(() -> {
-    try {
-        p1.getInputStream().transferTo(p2.getOutputStream());
-        p2.getOutputStream().close();
-    } catch (Exception ignored) {
-    }
-});
+builders.get(0).redirectError(ProcessBuilder.Redirect.INHERIT);
+builders.get(1).redirectError(ProcessBuilder.Redirect.INHERIT);
+builders.get(1).redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
-pipeThread.start();
+List<Process> processes = ProcessBuilder.startPipeline(builders);
 
-p2.waitFor();
-
-p1.destroyForcibly();
+processes.get(processes.size() - 1).waitFor();
 
 continue;
 }
