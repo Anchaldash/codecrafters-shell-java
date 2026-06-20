@@ -222,6 +222,7 @@ java.io.PrintWriter writer =
 else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
 }else if (input.equals("jobs")) {
+    reapJobs(jobs);
 
     for (int i = 0; i < jobs.size(); i++) {
 
