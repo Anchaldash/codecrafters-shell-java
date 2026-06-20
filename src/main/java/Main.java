@@ -21,14 +21,24 @@ else if (input.equals("pwd")) {
 
     String directory = input.substring(3);
 
-    File newDirectory;
+File newDirectory;
 
-    if (directory.startsWith("/")) {
-        newDirectory = new File(directory);
-    } else {
-        newDirectory = new File(currentDirectory, directory);
-    }
+if (directory.equals("~")) {
 
+    String home = System.getenv("HOME");
+    newDirectory = new File(home);
+
+}
+else if (directory.startsWith("/")) {
+
+    newDirectory = new File(directory);
+
+}
+else {
+
+    newDirectory = new File(currentDirectory, directory);
+
+}
     newDirectory = newDirectory.getCanonicalFile();
 
     if (newDirectory.exists() && newDirectory.isDirectory()) {
