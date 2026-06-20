@@ -118,6 +118,9 @@ else if (parsed.get(i).equals(">>") ||
         i--;
     }
 }
+if (errorFile != null) {
+    new java.io.PrintWriter(errorFile).close();
+}
 
     StringBuilder result = new StringBuilder();
 
