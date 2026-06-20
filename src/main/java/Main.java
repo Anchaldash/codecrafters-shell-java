@@ -164,6 +164,21 @@ else {
 
 String command = parsed.get(0);
 
+String outputFile = null;
+
+for (int i = 0; i < parsed.size(); i++) {
+
+    if (parsed.get(i).equals(">") || parsed.get(i).equals("1>")) {
+
+        outputFile = parsed.get(i + 1);
+
+        parsed.remove(i + 1);
+        parsed.remove(i);
+
+        break;
+    }
+}
+
     String pathEnv = System.getenv("PATH");
     String[] directories = pathEnv.split(File.pathSeparator);
 
@@ -178,10 +193,15 @@ String command = parsed.get(0);
 
             ProcessBuilder pb =
         new ProcessBuilder(parsed);
+
 pb.environment().put("PATH", pathEnv);
 
-pb.inheritIO();
-
+if (outputFile != null) {
+    pb.redirectOutput(new File(outputFile));
+    pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+} else {
+    pb.inheritIO();
+}
 Process process = pb.start();
 process.waitFor();
 
