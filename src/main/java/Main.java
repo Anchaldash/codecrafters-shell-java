@@ -81,6 +81,21 @@ File currentDirectory = new File(System.getProperty("user.dir"));
 
     List<String> parsed = parseCommand(input);
 
+    String outputFile = null;
+
+for (int i = 1; i < parsed.size(); i++) {
+
+    if (parsed.get(i).equals(">") || parsed.get(i).equals("1>")) {
+
+        outputFile = parsed.get(i + 1);
+
+        parsed.remove(i + 1);
+        parsed.remove(i);
+
+        break;
+    }
+}
+
     for (int i = 1; i < parsed.size(); i++) {
 
         if (i > 1) {
