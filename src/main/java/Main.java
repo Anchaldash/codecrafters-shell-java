@@ -363,33 +363,31 @@ else {
         new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
 
     Process p1 = new ProcessBuilder(left)
-            .redirectError(ProcessBuilder.Redirect.INHERIT)
-            .start();
+        .redirectError(ProcessBuilder.Redirect.INHERIT)
+        .start();
 
-    Process p2 = new ProcessBuilder(right)
-            .redirectOutput(ProcessBuilder.Redirect.INHERIT)
-            .redirectError(ProcessBuilder.Redirect.INHERIT)
-            .start();
+Process p2 = new ProcessBuilder(right)
+        .redirectOutput(ProcessBuilder.Redirect.INHERIT)
+        .redirectError(ProcessBuilder.Redirect.INHERIT)
+        .start();
 
-    Thread t = new Thread(() -> {
-        try (
-            var in = p1.getInputStream();
-            var out = p2.getOutputStream()
-        ) {
-            in.transferTo(out);
-        } catch (Exception e) {
-        }
-    });
+Thread pipeThread = new Thread(() -> {
+    try (
+        var in = p1.getInputStream();
+        var out = p2.getOutputStream()
+    ) {
+        in.transferTo(out);
+    } catch (Exception e) {
+    }
+});
 
-    t.start();
+pipeThread.start();
 
-    p1.waitFor();
-    t.join();
+p2.waitFor();      // wait for head
 
-    p2.getOutputStream().close();
-    p2.waitFor();
+p1.destroy();      // kill tail -f
 
-    continue;
+continue;
 }
     boolean background = false;
 
