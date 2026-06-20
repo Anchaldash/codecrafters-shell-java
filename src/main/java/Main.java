@@ -222,7 +222,8 @@ java.io.PrintWriter writer =
 else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
 }else if (input.equals("jobs")) {
-    reapJobs(jobs);
+
+    List<Job> completedJobs = new ArrayList<>();
 
     for (int i = 0; i < jobs.size(); i++) {
 
@@ -236,14 +237,37 @@ else if (input.equals("pwd")) {
             marker = "-";
         }
 
-        System.out.printf(
-            "[%d]%s  %-24s%s%n",
-            job.jobNumber,
-            marker,
-            "Running",
-            job.command
-        );
+        if (job.process.isAlive()) {
+
+            System.out.printf(
+                "[%d]%s  %-24s%s%n",
+                job.jobNumber,
+                marker,
+                "Running",
+                job.command
+            );
+
+        } else {
+
+            String cmd = job.command;
+
+            if (cmd.endsWith("&")) {
+                cmd = cmd.substring(0, cmd.length() - 1).trim();
+            }
+
+            System.out.printf(
+                "[%d]%s  %-24s%s%n",
+                job.jobNumber,
+                marker,
+                "Done",
+                cmd
+            );
+
+            completedJobs.add(job);
+        }
     }
+
+    jobs.removeAll(completedJobs);
 } else if (input.startsWith("cd ")) {
 
     String directory = input.substring(3);
