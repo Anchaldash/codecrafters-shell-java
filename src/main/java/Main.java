@@ -361,6 +361,43 @@ else {
 
     List<String> right =
         new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
+        // echo ... | command
+if (left.get(0).equals("echo")) {
+
+    StringBuilder sb = new StringBuilder();
+
+    for (int i = 1; i < left.size(); i++) {
+        if (i > 1) sb.append(" ");
+        sb.append(left.get(i));
+    }
+
+    Process p2 = new ProcessBuilder(right)
+            .redirectOutput(ProcessBuilder.Redirect.INHERIT)
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
+            .start();
+
+    p2.getOutputStream().write((sb.toString() + "\n").getBytes());
+    p2.getOutputStream().close();
+
+    p2.waitFor();
+    continue;
+}// command | type exit
+if (right.get(0).equals("type")) {
+
+    String cmd = right.get(1);
+
+    if (cmd.equals("echo") ||
+        cmd.equals("exit") ||
+        cmd.equals("type") ||
+        cmd.equals("pwd") ||
+        cmd.equals("cd") ||
+        cmd.equals("jobs")) {
+
+        System.out.println(cmd + " is a shell builtin");
+    }
+
+    continue;
+}
         
 
 Process p1 = new ProcessBuilder(left)
