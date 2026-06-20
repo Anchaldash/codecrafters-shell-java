@@ -116,6 +116,9 @@ for (int i = 1; i < parsed.size(); i++) {
 
     result.append(parsed.get(i));
 }
+if (errorFile != null) {
+    new java.io.PrintWriter(errorFile).close();
+}
 
     if (outputFile != null) {
 
@@ -226,9 +229,6 @@ else if (parsed.get(i).equals("2>")) {
 
     i--;
 }
-}
-if (errorFile != null) {
-    new java.io.PrintWriter(errorFile).close();
 }
 
     String pathEnv = System.getenv("PATH");
