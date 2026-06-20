@@ -361,8 +361,7 @@ else {
 
     List<String> right =
         new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
-        System.err.println(left);
-System.err.println(right);
+        
 
 Process p1 = new ProcessBuilder(left)
         .redirectError(ProcessBuilder.Redirect.INHERIT)
@@ -378,8 +377,15 @@ Thread pipeThread = new Thread(() -> {
         var in = p1.getInputStream();
         var out = p2.getOutputStream()
     ) {
-        in.transferTo(out);
-        out.close(); // IMPORTANT
+        byte[] buffer = new byte[8192];
+        int n;
+
+        while ((n = in.read(buffer)) != -1) {
+            out.write(buffer, 0, n);
+            out.flush();   // VERY IMPORTANT
+        }
+
+        out.close();
     } catch (Exception e) {
     }
 });
