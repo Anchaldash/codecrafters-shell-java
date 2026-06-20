@@ -23,9 +23,23 @@ public class Main {
     current.append(c);
     escaping = false;
     continue;
-}if (!inSingleQuote && !inDoubleQuote && c == '\\') {
-    escaping = true;
-    continue;
+}if (c == '\\') {
+
+    if (!inSingleQuote && !inDoubleQuote) {
+        escaping = true;
+        continue;
+    }
+
+    if (inDoubleQuote && i + 1 < input.length()) {
+
+        char next = input.charAt(i + 1);
+
+        if (next == '"' || next == '\\') {
+            current.append(next);
+            i++;
+            continue;
+        }
+    }
 }
 
         if (c == '\'' && !inDoubleQuote) {
