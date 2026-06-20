@@ -4,7 +4,17 @@ import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
+static class Job {
+    int jobNumber;
+    Process process;
+    String command;
 
+    Job(int jobNumber, Process process, String command) {
+        this.jobNumber = jobNumber;
+        this.process = process;
+        this.command = command;
+    }
+}
 public class Main {
     private static List<String> parseCommand(String input) {
 
@@ -68,11 +78,12 @@ public class Main {
 
     return args;
 }
+
     public static void main(String[] args) throws Exception {
          Scanner scanner = new Scanner(System.in);
 File currentDirectory = new File(System.getProperty("user.dir"));
-Process backgroundJob = null;
-String backgroundCommand = null;
+List<Job> jobs = new ArrayList<>();
+int nextJobNumber = 1;
 
     while (true) {
         System.out.print("$ ");
@@ -171,14 +182,31 @@ else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
 }else if (input.equals("jobs")) {
 
-    if (backgroundJob != null && backgroundJob.isAlive()) {
+    for (int i = 0; i < jobs.size(); i++) {
 
-        System.out.printf(
-            "[1]+  %-24s%s%n",
-            "Running",
-            backgroundCommand
-        );
+    Job job = jobs.get(i);
+
+    if (!job.process.isAlive()) {
+        continue;
     }
+
+    String marker = " ";
+
+    if (i == jobs.size() - 1) {
+        marker = "+";
+    }
+    else if (i == jobs.size() - 2) {
+        marker = "-";
+    }
+
+    System.out.printf(
+        "[%d]%s  %-24s%s%n",
+        job.jobNumber,
+        marker,
+        "Running",
+        job.command
+    );
+}
 } else if (input.startsWith("cd ")) {
 
     String directory = input.substring(3);
@@ -372,10 +400,20 @@ else if (outputFile == null && errorFile != null) {
 
 if (background) {
 
-    backgroundJob = process;
-    backgroundCommand = input;
+    Job job = new Job(
+    nextJobNumber,
+    process,
+    input
+);
 
-    System.out.println("[1] " + process.pid());
+jobs.add(job);
+
+System.out.println(
+    "[" + nextJobNumber + "] " +
+    process.pid()
+);
+
+nextJobNumber++;
 
 } else {
 
