@@ -148,7 +148,7 @@ String command = parsed.get(0);
 
 
             ProcessBuilder pb =
-        new ProcessBuilder(parsed)
+        new ProcessBuilder(parsed);
 pb.environment().put("PATH", pathEnv);
 
 pb.inheritIO();
