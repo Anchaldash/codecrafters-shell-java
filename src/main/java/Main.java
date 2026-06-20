@@ -96,16 +96,29 @@ for (int i = 1; i < parsed.size(); i++) {
     }
 }
 
-    for (int i = 1; i < parsed.size(); i++) {
+    StringBuilder result = new StringBuilder();
 
-        if (i > 1) {
-            System.out.print(" ");
-        }
+for (int i = 1; i < parsed.size(); i++) {
 
-        System.out.print(parsed.get(i));
+    if (i > 1) {
+        result.append(" ");
     }
 
-    System.out.println();
+    result.append(parsed.get(i));
+}
+
+    if (outputFile != null) {
+
+    java.io.PrintWriter writer =
+            new java.io.PrintWriter(outputFile);
+
+    writer.println(result.toString());
+    writer.close();
+
+} else {
+
+    System.out.println(result.toString());
+}
 }
 else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
