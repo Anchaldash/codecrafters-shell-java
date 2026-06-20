@@ -423,18 +423,25 @@ public class Main {
                         p2.waitFor();
                         continue;
                     }
-                    Process p1 = new ProcessBuilder(left).start();
+              ProcessBuilder pb1 = new ProcessBuilder(left);
+ProcessBuilder pb2 = new ProcessBuilder(right);
 
-Process p2 = new ProcessBuilder(right)
-        .redirectOutput(ProcessBuilder.Redirect.INHERIT)
-        .redirectError(ProcessBuilder.Redirect.INHERIT)
-        .start();
+pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
+pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
+pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+
+// THIS IS THE IMPORTANT LINE
+pb1.redirectOutput(ProcessBuilder.Redirect.PIPE);
+System.err.println("LEFT=" + left);
+System.err.println("RIGHT=" + right);
+Process p1 = pb1.start();
+Process p2 = pb2.start();
 
 Thread pipeThread = new Thread(() -> {
     try {
         p1.getInputStream().transferTo(p2.getOutputStream());
         p2.getOutputStream().close();
-    } catch (Exception e) {
+    } catch (Exception ignored) {
     }
 });
 
@@ -442,7 +449,7 @@ pipeThread.start();
 
 p2.waitFor();
 
-p1.destroy();
+p1.destroyForcibly();
 
 continue;
 }
