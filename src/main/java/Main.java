@@ -16,7 +16,11 @@ File currentDirectory = new File(System.getProperty("user.dir"));
 
     String output = input.substring(5);
 
-    output = output.replace("'", "");
+    if (!output.contains("'")) {
+        output = output.trim().replaceAll("\\s+", " ");
+    } else {
+        output = output.replace("'", "");
+    }
 
     System.out.println(output);
 }
