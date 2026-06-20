@@ -362,7 +362,7 @@ else {
     List<String> right =
         new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
 
-    Process p1 = new ProcessBuilder(left)
+Process p1 = new ProcessBuilder(left)
         .redirectError(ProcessBuilder.Redirect.INHERIT)
         .start();
 
@@ -377,15 +377,17 @@ Thread pipeThread = new Thread(() -> {
         var out = p2.getOutputStream()
     ) {
         in.transferTo(out);
+        out.close(); // IMPORTANT
     } catch (Exception e) {
     }
 });
 
 pipeThread.start();
 
-p2.waitFor();      // wait for head
-
-p1.destroy();      // kill tail -f
+p2.waitFor();       // wait for head
+pipeThread.join();  // wait for transfer thread
+p1.destroyForcibly();
+p1.waitFor();
 
 continue;
 }
