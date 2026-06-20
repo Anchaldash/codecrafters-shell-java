@@ -164,6 +164,7 @@ java.io.PrintWriter writer =
 }
 else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
+}else if (input.equals("jobs")) {
 }else if (input.startsWith("cd ")) {
 
     String directory = input.substring(3);
@@ -201,7 +202,8 @@ else {
         command.equals("exit") ||
         command.equals("type")||
     command.equals("pwd") ||
-    command.equals("cd")) {
+    command.equals("cd")||
+    command.equals("jobs")) {
 
         System.out.println(command + " is a shell builtin");
 
