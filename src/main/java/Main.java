@@ -77,9 +77,12 @@ File currentDirectory = new File(System.getProperty("user.dir"));
         String input = scanner.nextLine();
         if (input.equals("exit")) {
     break;
-} else if (input.startsWith("echo ")) {
+} 
+
+else if (input.startsWith("echo ")) {
 
     List<String> parsed = parseCommand(input);
+    
 String outputFile = null;
 String errorFile = null;
 boolean appendOutput = false;
@@ -233,6 +236,14 @@ else {
 else {
 
     List<String> parsed = parseCommand(input);
+    boolean background = false;
+
+if (!parsed.isEmpty() &&
+    parsed.get(parsed.size() - 1).equals("&")) {
+
+    background = true;
+    parsed.remove(parsed.size() - 1);
+}
 
 String command = parsed.get(0);
 
@@ -348,7 +359,15 @@ else if (outputFile == null && errorFile != null) {
     pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 }
 Process process = pb.start();
-process.waitFor();
+
+if (background) {
+
+    System.out.println("[1] " + process.pid());
+
+} else {
+
+    process.waitFor();
+}
 
             found = true;
             break;
