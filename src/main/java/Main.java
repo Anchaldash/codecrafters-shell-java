@@ -147,6 +147,34 @@ public class Main {
             else if (input.startsWith("echo ")) {
 
                 List<String> parsed = parseCommand(input);
+                if (parsed.contains("|")) {
+
+    int pipeIndex = parsed.indexOf("|");
+
+    List<String> left =
+        new ArrayList<>(parsed.subList(0, pipeIndex));
+
+    List<String> right =
+        new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
+
+    StringBuilder sb = new StringBuilder();
+
+    for (int i = 1; i < left.size(); i++) {
+        if (i > 1) sb.append(" ");
+        sb.append(left.get(i));
+    }
+
+    Process p2 = new ProcessBuilder(right)
+            .redirectOutput(ProcessBuilder.Redirect.INHERIT)
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
+            .start();
+
+    p2.getOutputStream().write((sb.toString() + "\n").getBytes());
+    p2.getOutputStream().close();
+
+    p2.waitFor();
+    continue;
+}
 
                 String outputFile = null;
                 String errorFile = null;
