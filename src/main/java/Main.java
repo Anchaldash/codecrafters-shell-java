@@ -432,8 +432,7 @@ pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
 // THIS IS THE IMPORTANT LINE
 pb1.redirectOutput(ProcessBuilder.Redirect.PIPE);
-System.err.println("LEFT=" + left);
-System.err.println("RIGHT=" + right);
+
 Process p1 = pb1.start();
 Process p2 = pb2.start();
 
