@@ -71,6 +71,8 @@ public class Main {
     public static void main(String[] args) throws Exception {
          Scanner scanner = new Scanner(System.in);
 File currentDirectory = new File(System.getProperty("user.dir"));
+Process backgroundJob = null;
+String backgroundCommand = null;
 
     while (true) {
         System.out.print("$ ");
@@ -168,7 +170,16 @@ java.io.PrintWriter writer =
 else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
 }else if (input.equals("jobs")) {
-}else if (input.startsWith("cd ")) {
+
+    if (backgroundJob != null && backgroundJob.isAlive()) {
+
+        System.out.printf(
+            "[1]+  %-24s%s%n",
+            "Running",
+            backgroundCommand
+        );
+    }
+} else if (input.startsWith("cd ")) {
 
     String directory = input.substring(3);
 
@@ -357,10 +368,12 @@ else if (outputFile != null && errorFile == null) {
 }
 else if (outputFile == null && errorFile != null) {
     pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-}
-Process process = pb.start();
+}Process process = pb.start();
 
 if (background) {
+
+    backgroundJob = process;
+    backgroundCommand = input;
 
     System.out.println("[1] " + process.pid());
 
