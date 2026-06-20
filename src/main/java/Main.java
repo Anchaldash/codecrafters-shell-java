@@ -1,8 +1,44 @@
 import java.io.File;
 import java.util.Scanner;
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class Main {
+    private static List<String> parseCommand(String input) {
+
+    List<String> args = new ArrayList<>();
+
+    StringBuilder current = new StringBuilder();
+
+    boolean inSingleQuote = false;
+
+    for (int i = 0; i < input.length(); i++) {
+
+        char c = input.charAt(i);
+
+        if (c == '\'') {
+            inSingleQuote = !inSingleQuote;
+        }
+        else if (Character.isWhitespace(c) && !inSingleQuote) {
+
+            if (current.length() > 0) {
+                args.add(current.toString());
+                current.setLength(0);
+            }
+
+        } else {
+            current.append(c);
+        }
+    }
+
+    if (current.length() > 0) {
+        args.add(current.toString());
+    }
+
+    return args;
+}
     public static void main(String[] args) throws Exception {
          Scanner scanner = new Scanner(System.in);
 File currentDirectory = new File(System.getProperty("user.dir"));
@@ -14,15 +50,18 @@ File currentDirectory = new File(System.getProperty("user.dir"));
     break;
 } else if (input.startsWith("echo ")) {
 
-    String output = input.substring(5);
+    List<String> parsed = parseCommand(input);
 
-    if (!output.contains("'")) {
-        output = output.trim().replaceAll("\\s+", " ");
-    } else {
-        output = output.replace("'", "");
+    for (int i = 1; i < parsed.size(); i++) {
+
+        if (i > 1) {
+            System.out.print(" ");
+        }
+
+        System.out.print(parsed.get(i));
     }
 
-    System.out.println(output);
+    System.out.println();
 }
 else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
@@ -92,8 +131,9 @@ else {
 }
 else {
 
-    String[] parts = input.split(" ");
-    String command = parts[0];
+    List<String> parsed = parseCommand(input);
+
+String command = parsed.get(0);
 
     String pathEnv = System.getenv("PATH");
     String[] directories = pathEnv.split(File.pathSeparator);
@@ -108,8 +148,7 @@ else {
 
 
             ProcessBuilder pb =
-        new ProcessBuilder(Arrays.asList(parts));
-
+        new ProcessBuilder(parsed)
 pb.environment().put("PATH", pathEnv);
 
 pb.inheritIO();
