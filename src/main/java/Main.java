@@ -62,15 +62,20 @@ else {
 
         if (file.exists() && file.canExecute()) {
 
-            parts[0] = file.getAbsolutePath();
 
             ProcessBuilder pb =
-                    new ProcessBuilder(Arrays.asList(parts));
+        new ProcessBuilder();
 
-            pb.inheritIO();
+pb.command().add(file.getAbsolutePath());
 
-            Process process = pb.start();
-            process.waitFor();
+for (int i = 1; i < parts.length; i++) {
+    pb.command().add(parts[i]);
+}
+
+pb.inheritIO();
+
+Process process = pb.start();
+process.waitFor();
 
             found = true;
             break;
