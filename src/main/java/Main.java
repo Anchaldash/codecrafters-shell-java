@@ -83,6 +83,8 @@ File currentDirectory = new File(System.getProperty("user.dir"));
 String outputFile = null;
 String errorFile = null;
 boolean appendOutput = false;
+boolean appendError = false;
+
 
 for (int i = 1; i < parsed.size(); i++) {
 
@@ -110,13 +112,24 @@ else if (parsed.get(i).equals(">>") ||
 }
     else if (parsed.get(i).equals("2>")) {
 
-        errorFile = parsed.get(i + 1);
+    errorFile = parsed.get(i + 1);
+    appendError = false;
 
-        parsed.remove(i + 1);
-        parsed.remove(i);
+    parsed.remove(i + 1);
+    parsed.remove(i);
 
-        i--;
-    }
+    i--;
+}
+else if (parsed.get(i).equals("2>>")) {
+
+    errorFile = parsed.get(i + 1);
+    appendError = true;
+
+    parsed.remove(i + 1);
+    parsed.remove(i);
+
+    i--;
+}
 }
 if (errorFile != null) {
     new java.io.PrintWriter(errorFile).close();
@@ -224,6 +237,7 @@ String command = parsed.get(0);
 String outputFile = null;
 String errorFile = null;
 boolean appendOutput = false;
+boolean appendError = false;
 
 for (int i = 0; i < parsed.size(); i++) {
 
@@ -252,6 +266,17 @@ else if (parsed.get(i).equals(">>") ||
 else if (parsed.get(i).equals("2>")) {
 
     errorFile = parsed.get(i + 1);
+    appendError = false;
+
+    parsed.remove(i + 1);
+    parsed.remove(i);
+
+    i--;
+}
+else if (parsed.get(i).equals("2>>")) {
+
+    errorFile = parsed.get(i + 1);
+    appendError = true;
 
     parsed.remove(i + 1);
     parsed.remove(i);
@@ -260,7 +285,12 @@ else if (parsed.get(i).equals("2>")) {
 }
 }
 if (errorFile != null) {
-    new java.io.PrintWriter(errorFile).close();
+
+    if (appendError) {
+        new java.io.FileWriter(errorFile, true).close();
+    } else {
+        new java.io.PrintWriter(errorFile).close();
+    }
 }
 
     String pathEnv = System.getenv("PATH");
@@ -294,7 +324,16 @@ if (outputFile != null) {
 }
 
 if (errorFile != null) {
-    pb.redirectError(new File(errorFile));
+
+    if (appendError) {
+        pb.redirectError(
+            ProcessBuilder.Redirect.appendTo(
+                new File(errorFile)
+            )
+        );
+    } else {
+        pb.redirectError(new File(errorFile));
+    }
 }
 
 if (outputFile == null && errorFile == null) {
