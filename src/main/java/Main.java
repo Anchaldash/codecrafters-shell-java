@@ -361,6 +361,8 @@ else {
 
     List<String> right =
         new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
+        System.err.println(left);
+System.err.println(right);
 
 Process p1 = new ProcessBuilder(left)
         .redirectError(ProcessBuilder.Redirect.INHERIT)
