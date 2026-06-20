@@ -22,7 +22,8 @@ else if (input.equals("pwd")) {
 
     if (command.equals("echo") ||
         command.equals("exit") ||
-        command.equals("type")) {
+        command.equals("type")||
+    command.equals("pwd")) {
 
         System.out.println(command + " is a shell builtin");
 
