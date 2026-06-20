@@ -79,7 +79,44 @@ public class Main {
 
     return args;
 }
+private static void reapJobs(List<Job> jobs) {
 
+    List<Job> completedJobs = new ArrayList<>();
+
+    for (int i = 0; i < jobs.size(); i++) {
+
+        Job job = jobs.get(i);
+
+        if (!job.process.isAlive()) {
+
+            String marker = " ";
+
+            if (i == jobs.size() - 1) {
+                marker = "+";
+            } else if (i == jobs.size() - 2) {
+                marker = "-";
+            }
+
+            String cmd = job.command;
+
+            if (cmd.endsWith("&")) {
+                cmd = cmd.substring(0, cmd.length() - 1).trim();
+            }
+
+            System.out.printf(
+                "[%d]%s  %-24s%s%n",
+                job.jobNumber,
+                marker,
+                "Done",
+                cmd
+            );
+
+            completedJobs.add(job);
+        }
+    }
+
+    jobs.removeAll(completedJobs);
+}
     public static void main(String[] args) throws Exception {
          Scanner scanner = new Scanner(System.in);
 File currentDirectory = new File(System.getProperty("user.dir"));
@@ -87,7 +124,10 @@ List<Job> jobs = new ArrayList<>();
 int nextJobNumber = 1;
 
     while (true) {
-        System.out.print("$ ");
+
+    reapJobs(jobs);
+
+    System.out.print("$ ");
         String input = scanner.nextLine();
         if (input.equals("exit")) {
     break;
@@ -183,8 +223,6 @@ else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
 }else if (input.equals("jobs")) {
 
-    List<Job> completedJobs = new ArrayList<>();
-
     for (int i = 0; i < jobs.size(); i++) {
 
         Job job = jobs.get(i);
@@ -193,42 +231,18 @@ else if (input.equals("pwd")) {
 
         if (i == jobs.size() - 1) {
             marker = "+";
-        }
-        else if (i == jobs.size() - 2) {
+        } else if (i == jobs.size() - 2) {
             marker = "-";
         }
 
-        if (job.process.isAlive()) {
-
-            System.out.printf(
-                "[%d]%s  %-24s%s%n",
-                job.jobNumber,
-                marker,
-                "Running",
-                job.command
-            );
-
-        } else {
-
-            String cmd = job.command;
-
-            if (cmd.endsWith("&")) {
-                cmd = cmd.substring(0, cmd.length() - 1).trim();
-            }
-
-            System.out.printf(
-                "[%d]%s  %-24s%s%n",
-                job.jobNumber,
-                marker,
-                "Done",
-                cmd
-            );
-
-            completedJobs.add(job);
-        }
+        System.out.printf(
+            "[%d]%s  %-24s%s%n",
+            job.jobNumber,
+            marker,
+            "Running",
+            job.command
+        );
     }
-
-    jobs.removeAll(completedJobs);
 } else if (input.startsWith("cd ")) {
 
     String directory = input.substring(3);
