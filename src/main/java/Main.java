@@ -82,19 +82,32 @@ File currentDirectory = new File(System.getProperty("user.dir"));
     List<String> parsed = parseCommand(input);
 String outputFile = null;
 String errorFile = null;
+boolean appendOutput = false;
 
 for (int i = 1; i < parsed.size(); i++) {
 
     if (parsed.get(i).equals(">") ||
-        parsed.get(i).equals("1>")) {
+    parsed.get(i).equals("1>")) {
 
-        outputFile = parsed.get(i + 1);
+    outputFile = parsed.get(i + 1);
+    appendOutput = false;
 
-        parsed.remove(i + 1);
-        parsed.remove(i);
+    parsed.remove(i + 1);
+    parsed.remove(i);
 
-        i--;
-    }
+    i--;
+}
+else if (parsed.get(i).equals(">>") ||
+         parsed.get(i).equals("1>>")) {
+
+    outputFile = parsed.get(i + 1);
+    appendOutput = true;
+
+    parsed.remove(i + 1);
+    parsed.remove(i);
+
+    i--;
+}
     else if (parsed.get(i).equals("2>")) {
 
         errorFile = parsed.get(i + 1);
@@ -116,14 +129,14 @@ for (int i = 1; i < parsed.size(); i++) {
 
     result.append(parsed.get(i));
 }
-if (errorFile != null) {
-    new java.io.PrintWriter(errorFile).close();
-}
 
     if (outputFile != null) {
 
-    java.io.PrintWriter writer =
-            new java.io.PrintWriter(outputFile);
+    java.io.FileWriter fw =
+        new java.io.FileWriter(outputFile, appendOutput);
+
+java.io.PrintWriter writer =
+        new java.io.PrintWriter(fw);
 
     writer.println(result.toString());
     writer.close();
@@ -207,18 +220,31 @@ String command = parsed.get(0);
 
 String outputFile = null;
 String errorFile = null;
+boolean appendOutput = false;
 
 for (int i = 0; i < parsed.size(); i++) {
 
-   if (parsed.get(i).equals(">") || parsed.get(i).equals("1>")) {
+   if (parsed.get(i).equals(">") ||
+    parsed.get(i).equals("1>")) {
 
     outputFile = parsed.get(i + 1);
+    appendOutput = false;
 
     parsed.remove(i + 1);
     parsed.remove(i);
 
     i--;
+}
+else if (parsed.get(i).equals(">>") ||
+         parsed.get(i).equals("1>>")) {
 
+    outputFile = parsed.get(i + 1);
+    appendOutput = true;
+
+    parsed.remove(i + 1);
+    parsed.remove(i);
+
+    i--;
 }
 else if (parsed.get(i).equals("2>")) {
 
@@ -229,6 +255,9 @@ else if (parsed.get(i).equals("2>")) {
 
     i--;
 }
+}
+if (errorFile != null) {
+    new java.io.PrintWriter(errorFile).close();
 }
 
     String pathEnv = System.getenv("PATH");
@@ -247,8 +276,18 @@ else if (parsed.get(i).equals("2>")) {
         new ProcessBuilder(parsed);
 
 pb.environment().put("PATH", pathEnv);
+
 if (outputFile != null) {
-    pb.redirectOutput(new File(outputFile));
+
+    if (appendOutput) {
+        pb.redirectOutput(
+            ProcessBuilder.Redirect.appendTo(
+                new File(outputFile)
+            )
+        );
+    } else {
+        pb.redirectOutput(new File(outputFile));
+    }
 }
 
 if (errorFile != null) {
