@@ -13,7 +13,12 @@ File currentDirectory = new File(System.getProperty("user.dir"));
         if (input.equals("exit")) {
     break;
 } else if (input.startsWith("echo ")) {
-    System.out.println(input.substring(5));
+
+    String output = input.substring(5);
+
+    output = output.replace("'", "");
+
+    System.out.println(output);
 }
 else if (input.equals("pwd")) {
     System.out.println(currentDirectory.getAbsolutePath());
