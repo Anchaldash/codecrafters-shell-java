@@ -144,7 +144,7 @@ public class Main {
                 break;
             }
 
-            else if (input.startsWith("echo ")) {
+            else if (input.startsWith("echo ") && !input.contains("|")) {
 
                 List<String> parsed = parseCommand(input);
                 
@@ -343,6 +343,48 @@ public class Main {
                     List<String> left = new ArrayList<>(parsed.subList(0, pipeIndex));
 
                     List<String> right = new ArrayList<>(parsed.subList(pipeIndex + 1, parsed.size()));
+                    if (right.get(0).equals("type")) {
+
+    String cmd = right.get(1);
+
+    if (cmd.equals("echo") ||
+        cmd.equals("exit") ||
+        cmd.equals("type") ||
+        cmd.equals("pwd") ||
+        cmd.equals("cd") ||
+        cmd.equals("jobs")) {
+
+        System.out.println(cmd + " is a shell builtin");
+
+    } else {
+
+        String pathEnv = System.getenv("PATH");
+        String[] directories = pathEnv.split(File.pathSeparator);
+
+        boolean found = false;
+
+        for (String dir : directories) {
+
+            File file = new File(dir, cmd);
+
+            if (file.exists() && file.canExecute()) {
+
+                System.out.println(
+                    cmd + " is " +
+                    file.getAbsolutePath());
+
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            System.out.println(cmd + ": not found");
+        }
+    }
+
+    continue;
+}
                     
 
 if (left.get(0).equals("echo")) {
