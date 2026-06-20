@@ -64,13 +64,9 @@ else {
 
 
             ProcessBuilder pb =
-        new ProcessBuilder();
+        new ProcessBuilder(Arrays.asList(parts));
 
-pb.command().add(file.getAbsolutePath());
-
-for (int i = 1; i < parts.length; i++) {
-    pb.command().add(parts[i]);
-}
+pb.environment().put("PATH", pathEnv);
 
 pb.inheritIO();
 
